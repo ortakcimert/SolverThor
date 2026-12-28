@@ -40,18 +40,30 @@ async function handleCaptureAndSolve(tabId, windowId, area) {
     throw new Error("Önce Solverthor penceresinden Gemini API anahtarını girip kaydet.");
   }
 
-  const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: "png" });
+  const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: "jpeg", quality: 85 });
 
+  // Görüntüyü kırp, aşırı büyükse küçült ve hızlı yüklenen JPEG formatına çevir
   const [{ result: croppedBase64 }] = await chrome.scripting.executeScript({
     target: { tabId },
     func: (imgUrl, rect) => {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement("canvas");
           const dpr = rect.devicePixelRatio || 1;
-          canvas.width = Math.max(1, Math.round(rect.width * dpr));
-          canvas.height = Math.max(1, Math.round(rect.height * dpr));
+          let targetW = Math.max(1, Math.round(rect.width * dpr));
+          let targetH = Math.max(1, Math.round(rect.height * dpr));
+
+          // Maksimum 1280px genişlik/yükseklik ile hızı artırırken okunabilirliği koru
+          const maxDim = 1280;
+          if (targetW > maxDim || targetH > maxDim) {
+            const scale = maxDim / Math.max(targetW, targetH);
+            targetW = Math.round(targetW * scale);
+            targetH = Math.round(targetH * scale);
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(
             img,
@@ -61,10 +73,10 @@ async function handleCaptureAndSolve(tabId, windowId, area) {
             rect.height * dpr,
             0,
             0,
-            canvas.width,
-            canvas.height
+            targetW,
+            targetH
           );
-          resolve(canvas.toDataURL("image/png").split(",")[1]);
+          resolve(canvas.toDataURL("image/jpeg", 0.85).split(",")[1]);
         };
         img.src = imgUrl;
       });
@@ -72,8 +84,11 @@ async function handleCaptureAndSolve(tabId, windowId, area) {
     args: [dataUrl, area]
   });
 
-  const model = geminiModel || "gemini-2.5-flash";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+  const cleanModel = (geminiModel || "gemini-3.5-flash-lite")
+    .trim()
+    .replace(/^models\//, "");
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
 
   const response = await fetch(endpoint, {
     method: "POST",
@@ -83,17 +98,20 @@ async function handleCaptureAndSolve(tabId, windowId, area) {
         {
           parts: [
             {
-              text: "Bu görseldeki soruyu dikkatlice oku. Önce kısa ve anlaşılır şekilde çözüm adımlarını yaz, en sonunda da net cevabı belirt."
+              text: "Görseldeki soruyu ve varsa tüm şıkları (A, B, C, D, E) eksiksiz oku. Matematiksel veya mantıksal işlemleri adım adım yap, cevabı işaretlemeden önce kendi çözümünü kontrol et. Gereksiz uzun açıklama yapmadan kısa, net çözüm ve en sonda açıkça 'Cevap: ...' yaz."
             },
             {
               inline_data: {
-                mime_type: "image/png",
+                mime_type: "image/jpeg",
                 data: croppedBase64
               }
             }
           ]
         }
-      ]
+      ],
+      generationConfig: {
+        temperature: 0.1
+      }
     })
   });
 
