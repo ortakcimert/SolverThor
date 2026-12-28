@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 260px;
+      padding: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: #38bdf8;
+    }
+    label {
+      font-size: 12px;
+      color: #cbd5e1;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    #captureBtn {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+    #saveBtn {
+      background: #334155;
+      color: #f8fafc;
+    }
+    #status {
+      font-size: 11px;
+      color: #94a3b8;
+      min-height: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Solverthor</h2>
+  <label for="apiKey">Gemini API Anahtarı</label>
+  <input type="password" id="apiKey" placeholder="AIza..." />
+  <label for="modelName">Model Adı</label>
+  <input type="text" id="modelName" value="gemini-2.5-flash" />
+  <button id="saveBtn">Ayarları Kaydet</button>
+  <button id="captureBtn">Alan Seç ve Çöz (Alt+S)</button>
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
