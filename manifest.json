@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Solverthor",
+  "version": "1.0",
+  "description": "Ekrandan alan seçerek soruları yapay zeka ile çözer.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["<all_urls>", "https://generativelanguage.googleapis.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Solverthor"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "start-capture": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Solverthor ile alan seçip çöz"
+    }
+  }
+}
